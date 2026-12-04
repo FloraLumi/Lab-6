@@ -1,12 +1,11 @@
-# Lab 6: Network & Vulnerability Scanning
-
+# Lab 6: Scanning
 - **Name:** Muhammad Afif Hidayatullah bin Hasbullah
 - **Class:** L02-B02
 - **Subject:** Vulnerability Analysis
 
 ---
 
-## Lab A: Nmap Port & Service Scanning
+## Lab A: Nmap
 
 ### 1. Local HTTP Server Setup & Initial Scan
 
@@ -130,7 +129,7 @@ run
 
 ---
 
-## Lab C: VLE File Analysis (`packet1.pcap`, `packet2.pcap`, 'Network Scan.nessus`)
+## Lab C: File Analysis - Scanning Result (`packet1.pcap`, `packet2.pcap`, 'Network Scan.nessus`)
 
 ### 1. `packet1.pcap`
 <img width="1722" height="328" alt="image" src="https://github.com/user-attachments/assets/ecb048ad-8308-4aef-9f53-63e89dbd60d6" />
@@ -230,19 +229,39 @@ There's nothing suspicious about `packet2.pcap` until the `ftp` protocol looks l
 Image 1 <br>
 <img width="1366" height="697" alt="image" src="https://github.com/user-attachments/assets/152527f1-dcb5-4903-9c43-7230d5f558ff" />
 </br>
-Answer : The ping output shows TTL = 64 in 
+Answer : The ping output shows TTL = 64, so directly this OS is Linux since default TTL value for Linux is 64
 
 Image 2 <br>
 <img width="646" height="480" alt="image" src="https://github.com/user-attachments/assets/f2c5703e-61ea-45e1-b2ca-042edafab803" />
 </br>
-Answer : 
+Answer : The wireshark capture shows ICMP packets with TTL 225. A TTL value of 255 indicates a cisco router or other network device since even in the window title it stated FastEthernet interface.
 
 Image 3 <br>
 <img width="1080" height="682" alt="image" src="https://github.com/user-attachments/assets/fd688844-42ca-47a2-b6c8-456f818ccc5e" />
 </br>
-Answer : 
+Answer : The TTL shows 128 which directly show that it is Windows OS since 128 is the default TTL value for Windows.
 
 #### 5. Analyse the Nessus file
 Upload to your nessus (Network_Scan.nessus) and analyse the files. Focus on critical or high
 findings that was identifies in analysis named “Ghostcat”.
+<img width="999" height="438" alt="image" src="https://github.com/user-attachments/assets/1e81f62f-c751-4bba-b835-7c6d28f28c2e" />
+searching up cat and found 3 identified vulnerabilities
+<br><img width="763" height="383" alt="image" src="https://github.com/user-attachments/assets/7ffd2b81-d187-4bec-b27a-d5ac40963511" /> </br>
+I opened the mixed and discovered that there's 3 vulnerabilities regarding the scan.
+<br> <img width="741" height="322" alt="image" src="https://github.com/user-attachments/assets/9a255fe1-e92c-4bd1-9a2d-9e06dcc1c9bd" /> </br>
+However, following the instruction of the question, I opened the highest severity and found the required target.
+<br>
+<img width="352" height="110" alt="image" src="https://github.com/user-attachments/assets/627691c6-8386-4557-882a-a71529f4b44e" /> </br>
+Some additional information 
+### 1. What is the affected Port number
+8009 (Apache JServ Protocol / AJP)
+### 2. What is the affected protocol
+TCP
+### 3. What is the CVSS Score of vulnerability found
+9.8 (CVSS v3.0 Critical)
+### 4. Can you find any exploit related to this vulnerability?
+Yes, for example a remote, unauthenticated attacker could exploit this vulnerability to read web application files from a vulnerable server.In instances where the vulnerable server allows file uploads, an attacker could upload malicious JavaServer Pages (JSP) code within a variety of file types and gain remote code execution.
+### 5. Find CVE for this vulnerability.
+CVE-2020-1938, CVE-2020-1745
+
 
