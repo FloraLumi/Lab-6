@@ -79,7 +79,7 @@ nmap -sT -p 8000 localhost
 
 **Are there differences with the output?**
 
-- **`-sV`:** Actively probes port `8000` and identifies the running HTTP server implementation/version instead of showing only `http-alt`.
+- **`-sV`:** Actively probes port `8000` and identifies the running HTTP server implementation/version (`SimpleHTTPServer` / Python HTTP) instead of showing only `http-alt`.
 - **`-v`:** Displays extra scan details such as timing, probe/discovery reasons, and live progress information.
 - **`-sT`:** Completes the full TCP three-way handshake (`SYN` -> `SYN-ACK` -> `ACK`) through the OS networking stack, establishing a full connection that generates a request log entry on the server.
 
@@ -94,12 +94,11 @@ sudo nmap -sV -T4 -n -p 1-1000 scanme.nmap.org
 ```
 
 <img width="943" height="368" alt="image" src="https://github.com/user-attachments/assets/b8858f17-60aa-4aa2-9748-45bc380df56a" />
-
 <br><br>
 
-**Findings :**
+**Findings:**
 
-- **Port Range (`-p 1-1000`):** Scans TCP ports `1` through `1000` on `<target>`, using `-T4` for faster timing and `-n` to skip reverse DNS resolution.
+- **Port Range (`-p 1-1000`):** Scans TCP ports `1` through `1000` on `scanme.nmap.org`, using `-T4` for faster timing and `-n` to skip reverse DNS resolution.
 - **Service Detection & Port States:** `-sV` probes open ports to identify service names and versions, while ports appear as `open` (`SYN-ACK`), `closed` (`RST`), or `filtered` (no response or dropped by a firewall/network filter).
 
 ---
@@ -118,7 +117,6 @@ run
 ```
 
 <img width="933" height="304" alt="image" src="https://github.com/user-attachments/assets/5bd68fbb-f9f2-45b0-a4a9-bdde8eefac2a" />
-
 <br><br>
 
 ### 2. Findings & Comparison with Nmap
@@ -132,36 +130,119 @@ run
 
 ---
 
-## Lab C: VLE File Analysis (`Network Scan.nessus`, `packet1.pcap`, `packet2.pcap`)
+## Lab C: VLE File Analysis (`packet1.pcap`, `packet2.pcap`, 'Network Scan.nessus`)
 
-### 1. `Network Scan.nessus`
+### 1. `packet1.pcap`
+<img width="1722" height="328" alt="image" src="https://github.com/user-attachments/assets/ecb048ad-8308-4aef-9f53-63e89dbd60d6" />
+Notice how it's the only one that got `seq 0/0`.
+<br>
+<img width="633" height="82" alt="image" src="https://github.com/user-attachments/assets/9369122e-379a-401d-b35a-02abbddc4063" />
+</br>Problem was it is a base 64-encoded text. so we need to decode it.
 
-`[Insert Screenshot of Imported Nessus Scan Results]`
-<br><br>
-
-- **Findings:** Imported from `Network_Scan.nessus` (configured under **Basic Network Scan**). Record your scanned host IP, open ports, and Critical/High/Medium findings from the **Vulnerabilities** tab.
-- **Interpretation:** Address Critical and High severity findings first—especially remotely exposed services, weak or default authentication, and unpatched/outdated software.
-
----
-
-### 2. `packet1.pcap`
-
-`[Insert Screenshot of Wireshark Capture for packet1.pcap]`
-<br><br>
+- **Commands Used:**
+  ```bash
+  echo "U1VDVEYyMDIze2FpX2lzX2Nvb2x9" | base64 -d; echo
+  ```
+  <img width="593" height="87" alt="image" src="https://github.com/user-attachments/assets/167d7158-0592-4e43-958e-718f501cb12c" />
 
 - **Findings:**
-  - Contains sequential ICMP Echo Request (`ping`) packets alongside a TCP packet carrying a Base64-encoded string: `U1VDVEYyMDIze2FpX2lzX2Nvb2x9`.
-  - Decoding the Base64 string reveals `SUCTF2023{ai_is_cool}`.
-- **Interpretation:** Shows how hidden text or flags can be carried inside network capture traffic and extracted by inspecting packet payloads in Wireshark.
-
+  - Packets `1–36` and `38–41` consist of normal `98`-byte ICMP Echo Request/Reply (`ping`) packets.
+  - **Packet 37** stands out as an abnormal `70`-byte ICMP Echo Reply (`seq=0/0`) containing a 28-character Base64-encoded payload: `U1VDVEYyMDIze2FpX2lzX2Nvb2x9`.
+  - Decoding the Base64 string reveals the flag: **`SUCTF2023{ai_is_cool}`**.
+- **Interpretation:** Attackers or CTF challenges can hide data inside anomalous ICMP payloads.
 ---
 
-### 3. `packet2.pcap`
+### 2. `packet2.pcap`
 
-`[Insert Screenshot of Wireshark TCP Stream for packet2.pcap]`
-<br><br>
+<img width="1905" height="472" alt="image" src="https://github.com/user-attachments/assets/ccc75d3f-8594-456e-8c29-ce2c15004536" />
+
+There's nothing suspicious about `packet2.pcap` until the `ftp` protocol looks like a chain of response and request for a functioning website.
+- **Commands Used:**
+  ```bash
+  tshark -r packet2.pcap "ftp"
+  strings packet2.pcap | grep tinyurl
+  ```
+  <img width="789" height="469" alt="image" src="https://github.com/user-attachments/assets/49c68f48-c7cf-4936-bf90-5e26f83eab2d" />
+`double checking` the chain of response and request
+<img width="1889" height="736" alt="image" src="https://github.com/user-attachments/assets/889fe88b-d818-4e36-8a77-52679e26bb55" />
+<br> back to the wireshark tool when I'm inspecting the ftp-data I found a singular packet </br>
+
+<img width="1041" height="132" alt="image" src="https://github.com/user-attachments/assets/0c1a35e6-1578-43a6-ae45-3ac63c0299e4" />
+<br> and it also shows a particular url. </br>
+<img width="341" height="66" alt="image" src="https://github.com/user-attachments/assets/c82957fa-877e-4170-89dd-3f491c5da752" />
+<br> again, I'm double checking in case I accidentally identify a wrong information. </br> 
+<img width="1898" height="310" alt="image" src="https://github.com/user-attachments/assets/cf95bdf3-4e30-468b-9bd8-e77104fc3c2f" />
+<br> the link brings me to a google docs titled "Club Tux" which shows the pigpen cipher </br>
+<img width="1000" height="576" alt="image" src="https://github.com/user-attachments/assets/88cf787b-bd2a-487d-9ca6-3b28beabea58" />
+<br>Then I went to DCode website to decode the pigpen cipher. and then I discovered the hidden message was EX MACHINA AVA </br>
+
 
 - **Findings:**
-  - **Cleartext FTP Session:** Shows `220 FTP Server Ready`, anonymous login (`USER anonymous` -> `230 Login OK`), `SYST` (`215 UNIX Type: L8`), passive mode (`227 Entering Passive Mode (171,64,20,62,147,65)`), and transfer of `global_thermonuclear_war.gamerules.txt` containing `https://tinyurl.com/yr5zprz4`.
+  - **Cleartext FTP Session:** Shows `220 FTP Server Ready`, anonymous login (`USER anonymous` -> `230 Login OK`), `SYST` (`215 UNIX Type: L8`), passive mode (`227 Entering Passive Mode (171,64,20,62,147,65)`), and `RETR global_thermonuclear_war.gamerules.txt` (29 bytes).
+  - **Transferred File Payload (Frame 216, `FTP-DATA`):** Contains the URL **`https://tinyurl.com/yr5zprz4`**.
   - **Cleartext TCP Stream:** Contains a *WarGames*-themed exchange (*"Did you ever play tic-tac-toe?"* / *"The game itself is pointless."*).
-- **Interpretation:** Because FTP transmits commands, credentials, and file contents in cleartext, packet captures can expose transferred files and session text (`Follow -> TCP Stream`). Disable anonymous FTP access and use encrypted alternatives such as **SFTP** or **FTPS**.
+- **Interpretation:** This shows that attackers can hide a message in a file transferred over unencrypted FTP.
+---
+
+### 3. Interpret an Nmap Output
+
+#### Scan Results Overview
+
+| Port / Protocol | State | Service | Version |
+| :--- | :--- | :--- | :--- |
+| `21/tcp` | `open` | `ftp` | `vsftpd 2.3.4` |
+| `22/tcp` | `open` | `ssh` | `OpenSSH 5.3p1` |
+| `80/tcp` | `open` | `http` | `Apache 2.2.8` |
+| `139/tcp` | `open` | `netbios-ssn` | — |
+| `445/tcp` | `open` | `microsoft-ds` | `Windows 7 Professional 7601 Service Pack 1` |
+
+#### 1. What can an attacker do with each port?
+
+| Port / Protocol | Service & Version | Potential Attacker Actions |
+| :--- | :--- | :--- |
+| `21/tcp` | FTP (`vsftpd 2.3.4`) | Test for anonymous or weak logins, upload/download sensitive files, enumerate directories, or trigger service-level backdoors/exploits for remote shell access. |
+| `22/tcp` | SSH (`OpenSSH 5.3p1`) | Attempt credential brute-forcing or password spraying, enumerate valid usernames, and use compromised accounts for remote command execution or port forwarding. |
+| `80/tcp` | HTTP (`Apache 2.2.8`) | Enumerate hidden web directories/files, fingerprint hosted web applications, and exploit web application flaws such as SQL injection. |
+| `139/tcp` | NetBIOS Session Service | Enumerate NetBIOS hostnames, workgroups/domains, logged-in users, and shared network resources. |
+| `445/tcp` | Microsoft-DS / SMB (`Windows 7 Pro SP1`) | Enumerate SMB shares, check for null or guest sessions, capture NTLM authentication hashes, or exploit unpatched SMB vulnerabilities for remote code execution. |
+
+#### 2. What vulnerabilities are likely present based on the version?
+- **`vsftpd 2.3.4`:** Compromised distributions of `vsftpd 2.3.4` contain a known backdoor (triggered by sending `:)` in the username) that spawns a root shell on port `6200`.
+- **`OpenSSH 5.3p1`:** Legacy OpenSSH version likely affected by historical username enumeration flaws and outdated cryptographic algorithms/ciphers if unhardened.
+- **`Apache 2.2.8`:** End-of-life Apache 2.2 release typically vulnerable to multiple historical HTTP request parsing, CGI (`mod_cgi`), and denial-of-service CVEs.
+- **`Windows 7 Professional 7601 Service Pack 1` (`139/tcp` & `445/tcp`):** End-of-support operating system; if unpatched, SMBv1 on port `445` is typically vulnerable to critical remote code execution flaws such as **EternalBlue (`MS17-010`)**.
+
+#### 3. Which one is the highest risk and why>
+- **Highest Risk:** **`445/tcp` (`microsoft-ds` on Windows 7 SP1)** alongside **`21/tcp` (`vsftpd 2.3.4`)**.
+- **Justification:** Both services can allow **unauthenticated remote code execution (RCE)** with `SYSTEM`/root privileges without user interaction. Because Windows 7 SP1 is end-of-life and no longer receives security updates, an exposed SMB service on port `445` provides a direct path to full host compromise and lateral movement across the local network.
+
+#### 4. What attack path can be built from this?
+1. **Reconnaissance & Enumeration:** Discover open ports (`21`, `22`, `80`, `139`, `445`) and outdated service/OS banners via Nmap, then enumerate SMB shares (`445`), web directories (`80`), and anonymous FTP access (`21`).
+2. **Initial Access / Exploitation:** Exploit unpatched SMB (`445/tcp`, e.g., MS17-010) or the `vsftpd 2.3.4` backdoor (`21/tcp`)—or exploit a vulnerable web application on port `80`—to gain an initial remote shell.
+3. **Privilege Escalation & Lateral Movement:** Escalate to `SYSTEM`/administrator privileges, dump local password hashes/credentials, and pivot to adjacent internal systems over SMB (`445/tcp`) or SSH (`22/tcp`).
+
+#### v. What should be the remediation?
+- **Upgrade & Patch Systems:** Migrate off end-of-life **Windows 7 SP1** and **Apache 2.2.8** to supported, actively patched releases, and update `vsftpd` and `OpenSSH` to current versions.
+- **Disable Legacy & Insecure Protocols:** Disable SMBv1, block ports `139` and `445` from untrusted networks, and replace cleartext FTP (`21/tcp`) with **SFTP** or **FTPS**.
+- **Harden Access & Network Controls:** Enforce key-based authentication and login rate limiting (`fail2ban`) on SSH (`22/tcp`), disable anonymous logins, and restrict exposed services using host and perimeter firewall rules.
+
+#### 4. Identify the OS (OS Fingerrprinting) - TTL
+Image 1 <br>
+<img width="1366" height="697" alt="image" src="https://github.com/user-attachments/assets/152527f1-dcb5-4903-9c43-7230d5f558ff" />
+</br>
+Answer : The ping output shows TTL = 64 in 
+
+Image 2 <br>
+<img width="646" height="480" alt="image" src="https://github.com/user-attachments/assets/f2c5703e-61ea-45e1-b2ca-042edafab803" />
+</br>
+Answer : 
+
+Image 3 <br>
+<img width="1080" height="682" alt="image" src="https://github.com/user-attachments/assets/fd688844-42ca-47a2-b6c8-456f818ccc5e" />
+</br>
+Answer : 
+
+#### 5. Analyse the Nessus file
+Upload to your nessus (Network_Scan.nessus) and analyse the files. Focus on critical or high
+findings that was identifies in analysis named “Ghostcat”.
+
