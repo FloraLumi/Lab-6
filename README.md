@@ -1,6 +1,6 @@
 # Lab 6: Scanning
 - **Name:** Muhammad Afif Hidayatullah bin Hasbullah
-- **Class:** L02-B02
+- **Class:** L01-B02
 - **Subject:** Vulnerability Analysis
 
 ---
